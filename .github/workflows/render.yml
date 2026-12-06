@@ -26,10 +26,13 @@ jobs:
       - name: Render video (242s, 1080x1920)
         run: npx remotion render src/index.ts ChronosppFull out/chronospp-promo.mp4 --concurrency=4 --log=error
 
-      - name: Verify output
+      - name: Verify output size
         run: |
           ls -lh out/chronospp-promo.mp4
-          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,codec_type -of default=noprint_wrappers=1 out/chronospp-promo.mp4
+          SIZE=$(stat -c%s out/chronospp-promo.mp4)
+          echo "文件大小: $SIZE 字节"
+          if [ "$SIZE" -lt 1000000 ]; then echo "文件过小，疑似渲染失败"; exit 1; fi
+          echo "✓ 校验通过"
 
       - name: Upload video artifact
         uses: actions/upload-artifact@v4
