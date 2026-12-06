@@ -1,176 +1,249 @@
+// 知识分享动画 · 黑金风格 · 横屏 1920×1080 · 120s
+// 每个镜头由 useCurrentFrame 驱动，信息按「问题→参与者→机制→结果」推进。
 import React from 'react';
-import {
-  AbsoluteFill, Series, Audio, Video, staticFile,
-  useCurrentFrame, interpolate, Easing, useVideoConfig,
-} from 'remotion';
-import { C, MONO, Enter, BeatFlash, Particles, ScanLine, Glitch, BeatGrid, PulseRing, TitleCard } from './FX';
-import { downbeatPulse, beatPulse } from './beat';
+import { AbsoluteFill, Audio, Series, staticFile, useCurrentFrame, interpolate, Easing } from 'remotion';
+import { C, Shell, Title, Item, Code, FlowDot, Panel } from './FX';
 
 const FPS = 30;
 const S = (sec: number) => Math.round(sec * FPS);
+const CENTER: React.CSSProperties = { flexDirection: 'column', alignItems: 'center', justifyContent: 'center' };
 
-// ── 场景外壳 ──
-const Shell: React.FC<{ accent: string; children: React.ReactNode; grid?: boolean; flash?: boolean; particle?: boolean; scan?: boolean; glitch?: boolean }> =
-  ({ accent, children, grid, flash, particle, scan, glitch }) => {
-    const f = useCurrentFrame();
-    const { durationInFrames } = useVideoConfig();
-    return (
-      <AbsoluteFill style={{ backgroundColor: C.BG, fontFamily: MONO }}>
-        <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 35%, ${accent}1c 0%, ${C.BG} 62%)` }} />
-        {grid && <BeatGrid color={accent} />}
-        {particle && <Particles color={accent} every={2} />}
-        {scan && <ScanLine color={accent} />}
-        {flash && <BeatFlash color={accent} every={4} strength={0.13} />}
-        {(glitch || flash) && <Glitch />}
-        {children}
-        <div style={{ position: 'absolute', top: 0, left: 0, height: 8, width: `${interpolate(f, [0, durationInFrames], [0, 1]) * 100}%`, backgroundColor: accent }} />
-        <div style={{ position: 'absolute', bottom: 26, left: 0, right: 0, textAlign: 'center', color: C.DIM, fontSize: 24, letterSpacing: 3 }}>
-          CHRONOSPP · 一门能回退时间的编程语言
+// ── 1 提问 ──
+const Sc1: React.FC = () => {
+  const f = useCurrentFrame();
+  const err = f > S(4) ? 1 : 0;
+  return (
+    <Shell num={1} accent={C.RED}>
+      <AbsoluteFill style={CENTER}>
+        <Title text="写错了，能撤销吗？" color={C.FG} />
+        <div style={{ marginTop: 50 }}>
+          <Code lines={[
+            ['make int hp = 100', C.CYAN],
+            ['hp = 30   // 改坏了', err ? C.RED : C.DIM],
+            ['print(hp)', C.FG],
+          ]} delay={S(1)} gap={12} fontSize={42} />
+        </div>
+        <Item delay={S(5)}>
+          <div style={{ marginTop: 46, fontSize: 40, color: err ? C.RED : C.DIM }}>
+            普通语言：重跑一遍？
+          </div>
+        </Item>
+      </AbsoluteFill>
+    </Shell>
+  );
+};
+
+// ── 2 定位 ──
+const Sc2: React.FC = () => {
+  const f = useCurrentFrame();
+  const p = interpolate(f, [0, 20], [0.9, 1.06], { extrapolateRight: 'clamp', easing: Easing.bezier(0.16, 1, 0.3, 1) });
+  return (
+    <Shell num={2}>
+      <AbsoluteFill style={CENTER}>
+        <div style={{ fontSize: 180, color: C.GOLD, transform: `scale(${p})`, textShadow: `0 0 80px ${C.GOLD}66` }}>◎</div>
+        <div style={{ fontSize: 96, fontWeight: 900, color: C.FG, marginTop: 10 }}>Chronospp</div>
+        <div style={{ fontSize: 46, color: C.GOLD, marginTop: 20 }}>一门能回退时间的编程语言</div>
+        <div style={{ display: 'flex', gap: 24, marginTop: 44 }}>
+          {['Go 手写', '零依赖', '单文件二进制'].map((t, i) => (
+            <Item key={i} delay={S(1) + i * 10}>
+              <div style={{
+                border: `2px solid ${C.GOLD}88`, borderRadius: 999, padding: '14px 34px',
+                fontSize: 30, color: C.GOLD,
+              }}>{t}</div>
+            </Item>
+          ))}
         </div>
       </AbsoluteFill>
-    );
-  };
-
-// ── 1 开场 ──
-const S1: React.FC = () => {
-  const f = useCurrentFrame();
-  const p = downbeatPulse(f, 1, 4);
-  return (
-    <Shell accent={C.CYAN} grid particle flash>
-      <PulseRing color={C.CYAN} every={2} />
-      <AbsoluteFill style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 36 }}>
-        <div style={{ fontSize: 170, color: C.CYAN, scale: 1 + p * 0.08, textShadow: `0 0 80px ${C.CYAN}` }}>⟲</div>
-        <div style={{ fontSize: 104, fontWeight: 900, color: C.FG, letterSpacing: 6, scale: 1 + p * 0.03 }}>Chronospp</div>
-        <div style={{ fontSize: 42, color: C.CYAN }}>一门能回退时间的编程语言</div>
-        <div style={{ fontSize: 28, color: C.DIM, marginTop: 16 }}>Go 手写 · 零依赖 · 单文件静态二进制</div>
-      </AbsoluteFill>
     </Shell>
   );
 };
 
-// ── 2 三形态 ──
-const S2: React.FC = () => {
-  const forms = [
-    { t: 'chpp', d: '命令行解释器 / 编译器', i: '⌘', c: C.BLUE },
-    { t: 'Chronospp Studio', d: 'Win32 + GTK3 双实现编辑器', i: '▣', c: C.GOLD },
-    { t: 'Android IDE', d: 'WebView + WASM 手机 IDE', i: '▤', c: C.CYAN },
-  ];
-  return (
-    <Shell accent={C.BLUE} grid scan>
-      <AbsoluteFill style={{ flexDirection: 'column', justifyContent: 'center', padding: '0 70px', gap: 34 }}>
-        <Enter delay={2}><div style={{ fontSize: 58, color: C.FG, fontWeight: 800 }}>一个项目，三种形态</div></Enter>
-        {forms.map((x, i) => (
-          <Enter key={i} delay={12 + i * 14}>
-            <div style={{ background: C.BG2, borderLeft: `10px solid ${x.c}`, borderRadius: 16, padding: '38px 40px' }}>
-              <div style={{ fontSize: 52, color: x.c }}>{x.i} {x.t}</div>
-              <div style={{ fontSize: 30, color: C.DIM, marginTop: 12 }}>{x.d}</div>
-            </div>
-          </Enter>
-        ))}
-      </AbsoluteFill>
-    </Shell>
-  );
-};
-
-// ── 3 时间旅行 ──
-const S3: React.FC = () => {
+// ── 3 历史栈 ──
+const Sc3: React.FC = () => {
   const f = useCurrentFrame();
-  const hp = f < S(3.4) ? (f < S(2.2) ? (f < S(1.1) ? 100 : 80) : 30) : 80;
-  const lines = [
-    [['make ', C.BLUE], ['traveller ', C.CYAN], ['int ', C.BLUE], ['hp = 100', C.GOLD]],
-    [['hp = 80', C.FG], ['  // 受伤', C.DIM]],
-    [['hp = 30', C.FG], ['  // 重伤', C.DIM]],
-    [['hp.rollback()', C.CYAN], ['  // 时光倒流', C.DIM]],
-    [['print(hp)', C.FG], ['  // → 80', C.CYAN]],
-  ] as [string, string][][];
+  const vals = [100, 80, 30, 10];
   return (
-    <Shell accent={C.CYAN} grid particle flash>
-      <AbsoluteFill style={{ flexDirection: 'column', padding: '130px 70px 110px' }}>
-        <TitleCard title="🕐 时间旅行" sub="变量记住自己的历史" color={C.CYAN} />
-        <div style={{ background: C.BG2, border: `2px solid ${C.DIM}55`, borderRadius: 16, padding: '36px 40px', marginTop: 60, height: 430 }}>
-          {lines.map((ln, i) => (
-            <Enter key={i} delay={S(0.8) + i * 16}>
-              <div style={{ fontSize: 38, lineHeight: '72px', height: 72 }}>
-                {ln.map(([t, c], j) => <span key={j} style={{ color: c }}>{t}</span>)}
+    <Shell num={3} accent={C.CYAN}>
+      <AbsoluteFill style={{ ...CENTER, gap: 30 }}>
+        <Title text="变量自带历史栈" sub="traveller：每次赋值都记录" color={C.CYAN} />
+        <div style={{ display: 'flex', gap: 26, alignItems: 'flex-end', marginTop: 40, height: 320 }}>
+          {vals.map((v, i) => {
+            const h = interpolate(f, [S(1.2) + i * 12, S(2) + i * 12], [0, 90 + i * 30], {
+              extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.16, 1, 0.3, 1),
+            });
+            return (
+              <div key={i} style={{ textAlign: 'center' }}>
+                <Item delay={S(1) + i * 12}>
+                  <div style={{
+                    width: 120, height: h, background: `${C.CYAN}${i === vals.length - 1 ? 'cc' : '55'}`,
+                    border: `2px solid ${C.CYAN}`, borderRadius: '10px 10px 0 0',
+                  }} />
+                  <div style={{ fontSize: 34, color: C.CYAN, marginTop: 10 }}>{v}</div>
+                </Item>
               </div>
-            </Enter>
-          ))}
-        </div>
-        <div style={{ marginTop: 44, display: 'flex', gap: 20, alignItems: 'flex-end', height: 170 }}>
-          {[100, 80, 30].map((v, i) => {
-            const active = (i === 0 && hp === 100) || (i === 1 && hp === 80) || (i === 2 && hp === 30);
-            return <div key={i} style={{ textAlign: 'center' }}>
-              <div style={{ width: 110, height: v / 100 * 130, background: active ? C.CYAN : `${C.DIM}44`, borderRadius: '10px 10px 0 0', scale: active ? 1 + beatPulse(f, 5) * 0.04 : 1 }} />
-              <div style={{ color: active ? C.CYAN : C.DIM, fontSize: 30 }}>{v}</div>
-            </div>;
+            );
           })}
-          <div style={{ fontSize: 30, color: C.GOLD, marginLeft: 40, opacity: f > S(3.4) ? 1 : 0 }}>← rollback</div>
         </div>
+        <Item delay={S(5.5)}>
+          <div style={{ fontSize: 36, color: C.DIM }}>第 0 次 ← 每次赋值，压入一层历史</div>
+        </Item>
       </AbsoluteFill>
     </Shell>
   );
 };
 
-// ── 4 事务快照 ──
-const S4: React.FC = () => {
+// ── 4 回滚 ──
+const Sc4: React.FC = () => {
   const f = useCurrentFrame();
-  const restored = f > S(3.6);
+  const active = f < S(2) ? 2 : f < S(4) ? 1 : 0; // 30→80→100 回跳
+  const vals = [100, 80, 30];
   return (
-    <Shell accent={C.GOLD} grid scan>
-      <AbsoluteFill style={{ flexDirection: 'column', padding: '140px 70px 110px' }}>
-        <TitleCard title="🔄 事务快照" sub="withSnapshot · 自动回滚" color={C.GOLD} />
-        <div style={{ background: C.BG2, border: `2px solid ${C.DIM}55`, borderRadius: 16, padding: '40px', marginTop: 60, fontSize: 36, lineHeight: 1.6 }}>
-          {['make arr = [1, 2, 3]', 'withSnapshot([arr], fn() {', '  arr.push(99)', '})', 'print(arr) // [1,2,3]'].map((s, i) => (
-            <Enter key={i} delay={S(0.7) + i * 15}><div style={{ color: i === 1 || i === 3 ? C.GOLD : i === 4 ? C.CYAN : C.FG }}>{s}</div></Enter>
+    <Shell num={4} accent={C.GOLD}>
+      <AbsoluteFill style={{ ...CENTER, gap: 34 }}>
+        <Title text="rollback：回到过去" sub="一次调用，退回上一个状态" color={C.GOLD} />
+        <div style={{ display: 'flex', gap: 40, alignItems: 'center', marginTop: 20 }}>
+          {vals.map((v, i) => (
+            <Panel key={i} accent={i === active ? C.GOLD : C.LINE} style={{ minWidth: 220, textAlign: 'center' }}>
+              <div style={{ fontSize: 76, fontWeight: 800, color: i === active ? C.GOLD : C.DIM }}>{v}</div>
+              <div style={{ fontSize: 26, color: C.DIM, marginTop: 8 }}>hp 状态 {i}</div>
+            </Panel>
           ))}
         </div>
-        <div style={{ marginTop: 50, fontSize: 40, display: 'flex', gap: 24, alignItems: 'center' }}>
-          <span style={{ color: C.DIM }}>arr =</span>
-          <span style={{ color: restored ? C.FG : C.GOLD }}>[1, 2, 3{restored ? '' : ', 99'}]</span>
-          {restored && <span style={{ color: C.CYAN }}>✓ 自动恢复</span>}
-        </div>
+        <Item delay={S(4)}>
+          <div style={{ fontSize: 44, color: C.GOLD }}>hp.rollback()  ← 回到 80</div>
+        </Item>
+        <FlowDot y={470} startX={1380} endX={730} begin={S(4)} span={S(2)} color={C.GOLD} />
       </AbsoluteFill>
     </Shell>
   );
 };
 
-// ── 5 管道 ──
-const S5: React.FC = () => {
+// ── 5 时间点 ──
+const Sc5: React.FC = () => {
+  const f = useCurrentFrame();
+  const marked = f > S(3);
+  const restored = f > S(6);
   return (
-    <Shell accent={C.BLUE} grid particle>
-      <AbsoluteFill style={{ flexDirection: 'column', padding: '160px 70px 110px' }}>
-        <TitleCard title="⛓️ 管道操作符" sub="|>" color={C.BLUE} />
-        <div style={{ background: C.BG2, border: `2px solid ${C.DIM}55`, borderRadius: 16, padding: '44px', marginTop: 70, fontSize: 36, lineHeight: 1.7 }}>
-          <Enter delay={S(0.6)}><div style={{ color: C.DIM }}>// 嵌套调用 → 数据流</div></Enter>
-          <Enter delay={S(1.2)}><div style={{ color: C.FG }}>[1,2,3,4,5]</div></Enter>
-          <Enter delay={S(1.9)}><div style={{ color: C.CYAN }}>  |&gt; map(fn(x) {'{'} x * 2 {'}'})</div></Enter>
-          <Enter delay={S(2.6)}><div style={{ color: C.CYAN }}>  |&gt; filter(fn(x) {'{'} x % 4 == 0 {'}'})</div></Enter>
+    <Shell num={5} accent={C.CYAN}>
+      <AbsoluteFill style={{ ...CENTER, gap: 30 }}>
+        <Title text="打标记，瞬间还原" sub="mark / restore / diff" color={C.CYAN} />
+        <div style={{ position: 'relative', width: 1400, height: 200, marginTop: 40 }}>
+          {/* 时间轴 */}
+          <div style={{ position: 'absolute', top: 100, left: 60, right: 60, height: 4, background: C.LINE }} />
+          {[['冒险前', 120], ['战斗中', 600], ['战后', 1080]].map(([label, x], i) => (
+            <Item key={i} delay={S(1) + i * 10}>
+              <div style={{ position: 'absolute', left: x as number, top: 70, textAlign: 'center' }}>
+                <div style={{
+                  width: 24, height: 24, borderRadius: '50%',
+                  background: i === 0 && marked ? C.GOLD : C.CYAN,
+                }} />
+                <div style={{ fontSize: 28, color: C.DIM, marginTop: 14 }}>{label}</div>
+              </div>
+            </Item>
+          ))}
+          <FlowDot y={100} startX={1080} endX={120} begin={S(6)} span={S(2)} color={C.GOLD} />
         </div>
-        <Enter delay={S(3.3)}><div style={{ marginTop: 60, fontSize: 44 }}><span style={{ color: C.DIM }}>→ </span><span style={{ color: C.GOLD }}>[4, 8]</span></div></Enter>
+        <Item delay={S(4)}>
+          <div style={{ fontSize: 38, color: marked ? C.GOLD : C.DIM }}>
+            {marked ? 'mark("冒险前")  ✓ 已记录全部变量' : 'mark("冒险前")'}
+          </div>
+        </Item>
+        <Item delay={S(7)}>
+          <div style={{ fontSize: 36, color: restored ? C.CYAN : C.DIM }}>
+            {restored ? 'diff → ["hp","gold"]   restore → 全部恢复' : 'diff → 看哪些变量变了'}
+          </div>
+        </Item>
       </AbsoluteFill>
     </Shell>
   );
 };
 
-// ── 6 语言特性矩阵 ──
-const S6: React.FC = () => {
+// ── 6 事务 ──
+const Sc6: React.FC = () => {
+  const f = useCurrentFrame();
+  const failed = f > S(4);
+  const restored = f > S(6);
+  return (
+    <Shell num={6} accent={C.RED}>
+      <AbsoluteFill style={{ ...CENTER, gap: 30 }}>
+        <Title text="出错自动回滚" sub="withSnapshot：回调结束后自动还原" color={C.RED} />
+        <div style={{ display: 'flex', gap: 50, marginTop: 36 }}>
+          <Panel accent={C.RED} style={{ minWidth: 520 }}>
+            <div style={{ fontSize: 32, color: C.RED, marginBottom: 20 }}>回调内部</div>
+            <div style={{ fontSize: 40, color: C.FG }}>arr = [1,2,3]</div>
+            <div style={{ fontSize: 40, color: C.RED, marginTop: 12 }}>arr.push(99) → [1,2,3,99]</div>
+            <Item delay={S(3)}>
+              <div style={{ fontSize: 30, color: C.RED, marginTop: 20 }}>{failed ? '× 抛错' : ''}</div>
+            </Item>
+          </Panel>
+          <Panel accent={C.GREEN} style={{ minWidth: 520 }}>
+            <div style={{ fontSize: 32, color: C.GREEN, marginBottom: 20 }}>回调之后</div>
+            <Item delay={S(6)}>
+              <div style={{ fontSize: 40, color: restored ? C.GREEN : C.DIM }}>
+                arr = [1,2,3]
+              </div>
+            </Item>
+            <Item delay={S(7)}>
+              <div style={{ fontSize: 32, color: restored ? C.GREEN : C.DIM, marginTop: 20 }}>
+                {restored ? '✓ 自动恢复，不留痕' : ''}
+              </div>
+            </Item>
+          </Panel>
+        </div>
+      </AbsoluteFill>
+    </Shell>
+  );
+};
+
+// ── 7 管道 ──
+const Sc7: React.FC = () => {
+  const nodes = [['[1,2,3,4,5]', C.FG], ['map ×2', C.CYAN], ['filter %4', C.CYAN], ['[4,8]', C.GOLD]];
+  return (
+    <Shell num={7} accent={C.BLUE}>
+      <AbsoluteFill style={{ ...CENTER, gap: 26 }}>
+        <Title text="管道：数据流向左" sub="a |> f 等价于 f(a)" color={C.BLUE} />
+        <div style={{ display: 'flex', gap: 20, alignItems: 'center', marginTop: 50 }}>
+          {nodes.map(([t, c], i) => (
+            <React.Fragment key={i}>
+              <Item delay={S(0.8) + i * 14}>
+                <Panel accent={c as string} style={{ minWidth: 240, textAlign: 'center' }}>
+                  <div style={{ fontSize: 40, color: c as string }}>{t}</div>
+                </Panel>
+              </Item>
+              {i < nodes.length - 1 && <div style={{ fontSize: 46, color: C.DIM }}>→</div>}
+            </React.Fragment>
+          ))}
+        </div>
+        {[0, 1, 2].map(i => (
+          <FlowDot key={i} y={430} startX={100 + i * 450} endX={520 + i * 450}
+            begin={S(2) + i * 16} span={S(1.4)} color={C.GOLD} />
+        ))}
+        <Item delay={S(6)}>
+          <div style={{ fontSize: 34, color: C.DIM, marginTop: 30 }}>嵌套调用 → 从左到右的数据流</div>
+        </Item>
+      </AbsoluteFill>
+    </Shell>
+  );
+};
+
+// ── 8 完整语言 ──
+const Sc8: React.FC = () => {
   const feats = [
-    ['🧠', '一等函数 / 闭包 / 递归'], ['🏛️', '类 · 单继承 · 接口 · 多态'],
-    ['🧩', '模式匹配 match / case'], ['🛡️', 'try / catch / finally'],
-    ['🔧', '指针 &x / *p · 强类型函数'], ['⚡', 'start() 真并行 · 快 3 倍'],
-    ['🌏', 'Unicode 中文标识符'], ['📦', '.chm 包管理'],
+    ['闭包 / 递归', C.CYAN], ['类 · 继承 · 接口', C.GOLD],
+    ['指针 &x / *p', C.RED], ['try / catch', C.BLUE],
+    ['match / case', C.GREEN], ['Unicode 中文名', C.DIM],
   ];
   return (
-    <Shell accent={C.PURPLE} grid flash particle>
-      <AbsoluteFill style={{ flexDirection: 'column', justifyContent: 'center', padding: '0 60px' }}>
-        <TitleCard title="🌟 轻量但完整" color={C.PURPLE} />
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginTop: 70 }}>
-          {feats.map(([icon, t], i) => (
-            <Enter key={i} delay={S(0.5) + i * 6}>
-              <div style={{ background: C.BG2, border: `2px solid ${C.PURPLE}44`, borderRadius: 14, padding: '24px 26px', fontSize: 30, color: C.FG }}>
-                {icon} {t}
-              </div>
-            </Enter>
+    <Shell num={8} accent={C.GOLD}>
+      <AbsoluteFill style={{ ...CENTER, gap: 26 }}>
+        <Title text="不是玩具，是完整语言" color={C.GOLD} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24, marginTop: 40 }}>
+          {feats.map(([t, c], i) => (
+            <Item key={i} delay={S(0.6) + i * 8}>
+              <Panel accent={c as string} style={{ minWidth: 400, textAlign: 'center' }}>
+                <div style={{ fontSize: 38, color: c as string }}>{t}</div>
+              </Panel>
+            </Item>
           ))}
         </div>
       </AbsoluteFill>
@@ -178,275 +251,138 @@ const S6: React.FC = () => {
   );
 };
 
-// ── 7 类与接口 ──
-const S7: React.FC = () => (
-  <Shell accent={C.CYAN} grid scan>
-    <AbsoluteFill style={{ flexDirection: 'column', padding: '150px 70px 110px' }}>
-      <TitleCard title="🏛️ 面向对象" sub="类 · 继承 · 接口 · 多态" color={C.CYAN} />
-      <div style={{ background: C.BG2, border: `2px solid ${C.DIM}55`, borderRadius: 16, padding: '44px', marginTop: 70, fontSize: 34, lineHeight: 1.7 }}>
-        {[
-          ['interface Shape { area() }', C.GOLD],
-          ['class Circle implements Shape {', C.CYAN],
-          ['  fn area() { return 3.14 * r * r }', C.FG],
-          ['}', C.CYAN],
-          ['make s = Circle(5)', C.FG],
-          ['print(s.area())  // 78.5', C.BLUE],
-        ].map(([s, c], i) => <Enter key={i} delay={S(0.5) + i * 14}><div style={{ color: c as string }}>{s as string}</div></Enter>)}
-      </div>
-    </AbsoluteFill>
-  </Shell>
-);
-
-// ── 8 时间旅行进阶 ──
-const S8: React.FC = () => (
-  <Shell accent={C.GOLD} grid particle flash>
-    <AbsoluteFill style={{ flexDirection: 'column', justifyContent: 'center', padding: '0 70px', gap: 34 }}>
-      <TitleCard title="🕐 不止 rollback" color={C.GOLD} />
-      {[
-        ['mark() / restore()', '在时间点打标记、瞬间回到标记处'],
-        ['transaction', '回调自动回滚，出错不留痕'],
-        ['diff()', '对比变量的历史变化'],
-      ].map(([t, d], i) => (
-        <Enter key={i} delay={S(0.6) + i * 18}>
-          <div style={{ background: C.BG2, borderLeft: `10px solid ${C.GOLD}`, borderRadius: 14, padding: '30px 36px' }}>
-            <div style={{ fontSize: 44, color: C.GOLD }}>{t}</div>
-            <div style={{ fontSize: 28, color: C.DIM, marginTop: 10 }}>{d}</div>
-          </div>
-        </Enter>
-      ))}
-    </AbsoluteFill>
-  </Shell>
-);
-
-// ── 9 工程化工具链 ──
-const S9: React.FC = () => {
-  const tools = [
-    ['impact', '变更影响分析'], ['record / replay', '生产错误复现'],
-    ['run --profile', '性能剖析'], ['migrate --check', '数据库迁移检查'],
-    ['explain', '代码讲成人话'], ['diff', '语义对比'],
-    ['watch', '保存即执行'], ['stats', '代码统计'],
-  ];
-  return (
-    <Shell accent={C.BLUE} grid scan>
-      <AbsoluteFill style={{ flexDirection: 'column', justifyContent: 'center', padding: '0 60px' }}>
-        <TitleCard title="🧰 工程化工具链" color={C.BLUE} />
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, marginTop: 60 }}>
-          {tools.map(([t, d], i) => (
-            <Enter key={i} delay={S(0.4) + i * 5}>
-              <div style={{ background: C.BG2, borderLeft: `8px solid ${C.BLUE}`, borderRadius: 12, padding: '22px 24px' }}>
-                <div style={{ fontSize: 32, color: C.BLUE }}>chpp {t}</div>
-                <div style={{ fontSize: 24, color: C.DIM, marginTop: 6 }}>{d}</div>
-              </div>
-            </Enter>
-          ))}
-        </div>
-      </AbsoluteFill>
-    </Shell>
-  );
-};
-
-// ── 10 编译加密 / 交叉编译 ──
-const S10: React.FC = () => (
-  <Shell accent={C.RED} grid flash>
-    <AbsoluteFill style={{ flexDirection: 'column', justifyContent: 'center', padding: '0 70px', gap: 30 }}>
-      <TitleCard title="🔐 编译与加密" sub="v2.1.0" color={C.RED} />
-      {[
-        ['chpp build app.chpp', '默认封存：能运行，不能还原源码'],
-        ['--can-unpack', '生成还原密钥，可 unpack 回源码'],
-        ['--target linux/windows/darwin/android', '交叉编译，单文件静态二进制'],
-        ['[盐16][密钥40][标签32][密文]', 'AES-256-CTR + sha256 校验'],
-      ].map(([t, d], i) => (
-        <Enter key={i} delay={S(0.5) + i * 16}>
-          <div style={{ background: C.BG2, border: `2px solid ${C.RED}44`, borderRadius: 14, padding: '26px 30px' }}>
-            <div style={{ fontSize: 32, color: C.RED }}>{t}</div>
-            <div style={{ fontSize: 24, color: C.DIM, marginTop: 8 }}>{d}</div>
-          </div>
-        </Enter>
-      ))}
-    </AbsoluteFill>
-  </Shell>
-);
-
-// ── 11 录屏演示 ──
-const S11: React.FC = () => {
+// ── 9 并行 ──
+const Sc9: React.FC = () => {
   const f = useCurrentFrame();
+  const wA = interpolate(f, [S(1), S(5)], [0, 900], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const wB = interpolate(f, [S(1), S(7)], [0, 900], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
-    <Shell accent={C.CYAN} flash>
-      <AbsoluteFill style={{ flexDirection: 'column', alignItems: 'center', padding: '90px 60px 80px' }}>
-        <Enter delay={2}><div style={{ fontSize: 54, color: C.CYAN, textAlign: 'center' }}>▶ 实战：猜数字游戏</div></Enter>
-        <div style={{
-          marginTop: 36, width: '100%', flex: 1,
-          border: `4px solid ${C.CYAN}`, borderRadius: 20, overflow: 'hidden',
-          boxShadow: `0 0 ${30 + beatPulse(f) * 40}px ${C.CYAN}55`,
-          background: '#000',
-        }}>
-          <Video
-            src={staticFile('demo_h264.mp4')}
-            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-            volume={0}
-          />
-        </div>
-        <div style={{ fontSize: 26, color: C.DIM, marginTop: 20 }}>Android IDE · 实时输入 · 单文件运行</div>
-      </AbsoluteFill>
-    </Shell>
-  );
-};
-
-// ── 12 跨平台 ──
-const S12: React.FC = () => {
-  const plats = [
-    ['⊞', 'Windows', C.BLUE], ['🐧', 'Linux', C.GOLD],
-    ['◈', 'macOS', C.FG], ['🤖', 'Android', C.CYAN],
-  ];
-  return (
-    <Shell accent={C.GOLD} grid particle>
-      <AbsoluteFill style={{ flexDirection: 'column', justifyContent: 'center', padding: '0 60px', gap: 40 }}>
-        <TitleCard title="🌍 一次编写 · 到处运行" color={C.GOLD} />
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginTop: 40 }}>
-          {plats.map(([i, n, c], k) => (
-            <Enter key={k} delay={S(0.4) + k * 10}>
-              <div style={{ background: C.BG2, border: `2px solid ${c}66`, borderRadius: 18, padding: '44px', textAlign: 'center', scale: 1 + downbeatPulse(S(0.4) + k * 10, 4, 4) * 0.03 }}>
-                <div style={{ fontSize: 68 }}>{i}</div>
-                <div style={{ fontSize: 40, color: c as string, marginTop: 12 }}>{n}</div>
-              </div>
-            </Enter>
-          ))}
-        </div>
-        <Enter delay={S(1.4)}>
-          <div style={{ background: `${C.CYAN}18`, border: `2px solid ${C.CYAN}`, borderRadius: 14, padding: '28px 32px', textAlign: 'center' }}>
-            <div style={{ fontSize: 38, color: C.CYAN }}>📦 脚本 → 真正的 APK</div>
-            <div style={{ fontSize: 26, color: C.DIM, marginTop: 8 }}>IDE 一键打包，离线运行，可分享安装</div>
-          </div>
-        </Enter>
-      </AbsoluteFill>
-    </Shell>
-  );
-};
-
-// ── 13 30秒上手 ──
-const S13: React.FC = () => (
-  <Shell accent={C.CYAN} grid scan>
-    <AbsoluteFill style={{ flexDirection: 'column', padding: '140px 60px 110px' }}>
-      <TitleCard title="🚀 30 秒上手" color={C.CYAN} />
-      <div style={{ background: C.BG2, border: `2px solid ${C.DIM}55`, borderRadius: 16, padding: '40px', marginTop: 70, fontSize: 30, lineHeight: 1.9 }}>
-        {[
-          ['export CHPP_SRC=/root/workspace/chronos', C.DIM],
-          ['go build -o chpp .', C.FG],
-          ['go test ./...', C.BLUE],
-          ['chpp run examples/hello.chpp', C.CYAN],
-          ['chpp   # 进 REPL', C.GOLD],
-        ].map(([s, c], i) => <Enter key={i} delay={S(0.5) + i * 12}><div style={{ color: c as string }}>{s as string}</div></Enter>)}
-      </div>
-      <Enter delay={S(1.4)}><div style={{ marginTop: 50, fontSize: 36, color: C.CYAN }}>Hello, Chronospp!</div></Enter>
-    </AbsoluteFill>
-  </Shell>
-);
-
-// ── 14 五条硬规矩 ──
-const S14: React.FC = () => {
-  const rules = [
-    '版本号在 5 个地方，改版本必须同步改全',
-    'go.mod 的 go 1.21 不能动',
-    '提交前必须 go test ./... 通过',
-    '未经用户明确同意不许提交',
-    '重打 tag 后 release 可能卡 draft',
-  ];
-  return (
-    <Shell accent={C.RED} grid flash glitch>
-      <AbsoluteFill style={{ flexDirection: 'column', justifyContent: 'center', padding: '0 60px', gap: 22 }}>
-        <TitleCard title="⚠️ 五条硬规矩" color={C.RED} />
-        {rules.map((r, i) => (
-          <Enter key={i} delay={S(0.4) + i * 10}>
-            <div style={{ background: C.BG2, borderLeft: `10px solid ${C.RED}`, borderRadius: 12, padding: '22px 28px', fontSize: 30, color: C.FG }}>
-              {i + 1}. {r}
+    <Shell num={9} accent={C.GREEN}>
+      <AbsoluteFill style={{ ...CENTER, gap: 34 }}>
+        <Title text="start() 真并行" sub="两条任务同时跑，可挂 else、可取消" color={C.GREEN} />
+        <div style={{ marginTop: 40, display: 'flex', flexDirection: 'column', gap: 40 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+            <div style={{ fontSize: 32, color: C.CYAN, width: 200 }}>任务 A</div>
+            <div style={{ width: 900, height: 40, background: `${C.CYAN}22`, borderRadius: 20 }}>
+              <div style={{ width: wA, height: 40, background: C.CYAN, borderRadius: 20 }} />
             </div>
-          </Enter>
-        ))}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+            <div style={{ fontSize: 32, color: C.GOLD, width: 200 }}>任务 B</div>
+            <div style={{ width: 900, height: 40, background: `${C.GOLD}22`, borderRadius: 20 }}>
+              <div style={{ width: wB, height: 40, background: C.GOLD, borderRadius: 20 }} />
+            </div>
+          </div>
+        </div>
+        <Item delay={S(7)}>
+          <div style={{ fontSize: 52, color: C.GREEN, marginTop: 20 }}>实测快 3 倍</div>
+        </Item>
       </AbsoluteFill>
     </Shell>
   );
 };
 
-// ── 15 架构数据 ──
-const S15: React.FC = () => {
-  const rows = [
-    ['evaluator.go', 3026, C.CYAN], ['parser.go', 2129, C.BLUE],
-    ['objects.go', 885, C.GOLD], ['ast.go', 777, C.PURPLE],
-    ['lexer.go', 565, C.CYAN],
+// ── 10 工具链 ──
+const Sc10: React.FC = () => {
+  const cmds = [
+    ['chpp impact app:12', '改这行会影响谁', C.CYAN],
+    ['chpp lint app.chpp', '静态检查 6 条规则', C.GOLD],
+    ['chpp fmt -w app.chpp', '幂等格式化', C.BLUE],
+    ['chpp test ./tests', '单元测试', C.GREEN],
+    ['chpp run --profile app', '找出最慢的函数', C.DIM],
   ];
-  const f = useCurrentFrame();
   return (
-    <Shell accent={C.PURPLE} particle>
-      <AbsoluteFill style={{ flexDirection: 'column', justifyContent: 'center', padding: '0 70px' }}>
-        <TitleCard title="📊 11K 行 · 零依赖" color={C.PURPLE} />
-        <div style={{ marginTop: 70, display: 'flex', flexDirection: 'column', gap: 26 }}>
-          {rows.map(([n, v, c], i) => {
-            const w = interpolate(f, [S(0.3) + i * 8, S(1.1) + i * 8], [0, (v as number) / 3026 * 100], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.16, 1, 0.3, 1) });
-            return <div key={i}>
-              <div style={{ fontSize: 28, color: c as string, marginBottom: 8 }}>{n} <span style={{ color: C.DIM }}>· {v} 行</span></div>
-              <div style={{ height: 22, background: `${c}22`, borderRadius: 11 }}>
-                <div style={{ height: 22, width: `${w}%`, background: c as string, borderRadius: 11 }} />
+    <Shell num={10}>
+      <AbsoluteFill style={{ ...CENTER, gap: 26 }}>
+        <Title text="工具链齐全" sub="围绕「改代码」设计" color={C.GOLD} />
+        <div style={{ marginTop: 30, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {cmds.map(([c, d, col], i) => (
+            <Item key={i} delay={S(0.5) + i * 10}>
+              <div style={{ display: 'flex', gap: 30, alignItems: 'center', width: 1100 }}>
+                <div style={{ fontSize: 34, color: col as string, width: 620 }}>{c}</div>
+                <div style={{ fontSize: 30, color: C.DIM }}>// {d}</div>
               </div>
-            </div>;
-          })}
+            </Item>
+          ))}
         </div>
       </AbsoluteFill>
     </Shell>
   );
 };
 
-// ── 16 结尾 ──
-const S16: React.FC = () => {
-  const f = useCurrentFrame();
-  const p = downbeatPulse(f, 1, 4);
+// ── 11 三形态 ──
+const Sc11: React.FC = () => {
+  const forms = [
+    ['⌘', 'chpp', '命令行解释器 / 编译器', C.CYAN],
+    ['▣', 'Studio', 'Win32 + GTK3 编辑器', C.GOLD],
+    ['▤', 'Android IDE', 'WebView + WASM', C.GREEN],
+  ];
   return (
-    <Shell accent={C.CYAN} grid particle flash>
-      <PulseRing color={C.GOLD} every={2} />
-      <AbsoluteFill style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 32 }}>
-        <div style={{ fontSize: 160, color: C.CYAN, scale: 1 + p * 0.06 }}>⟲</div>
-        <div style={{ fontSize: 92, fontWeight: 900, color: C.FG }}>Chronospp</div>
-        <div style={{ fontSize: 40, color: C.CYAN }}>github.com/polear234/chronospp</div>
-        <div style={{ marginTop: 20, padding: '18px 44px', border: `2px solid ${C.GOLD}`, borderRadius: 999, color: C.GOLD, fontSize: 34 }}>MIT 开源 · v2.1.0</div>
-        <div style={{ fontSize: 34, color: C.DIM, marginTop: 16 }}>给时间一个撤销键</div>
+    <Shell num={11}>
+      <AbsoluteFill style={{ ...CENTER, gap: 30 }}>
+        <Title text="三种形态，一处运行" color={C.GOLD} />
+        <div style={{ display: 'flex', gap: 36, marginTop: 40 }}>
+          {forms.map(([icon, name, d, col], i) => (
+            <Item key={i} delay={S(0.6) + i * 12}>
+              <Panel accent={col as string} style={{ minWidth: 420, textAlign: 'center', padding: '44px 36px' }}>
+                <div style={{ fontSize: 90, color: col as string }}>{icon}</div>
+                <div style={{ fontSize: 48, color: C.FG, marginTop: 16 }}>{name}</div>
+                <div style={{ fontSize: 28, color: C.DIM, marginTop: 12 }}>{d}</div>
+              </Panel>
+            </Item>
+          ))}
+        </div>
+        <Item delay={S(5)}>
+          <div style={{ fontSize: 40, color: C.GOLD, marginTop: 20 }}>▣ 脚本 → 真正的 APK，离线运行</div>
+        </Item>
       </AbsoluteFill>
     </Shell>
   );
 };
 
-// ── 场景时长（秒）──
+// ── 12 结尾 ──
+const Sc12: React.FC = () => {
+  const f = useCurrentFrame();
+  const p = interpolate(f, [0, 30], [0.9, 1.08], { extrapolateRight: 'clamp', easing: Easing.bezier(0.16, 1, 0.3, 1) });
+  const fade = interpolate(f, [S(8), S(10)], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  return (
+    <Shell num={12}>
+      <AbsoluteFill style={{ ...CENTER, gap: 26, opacity: fade }}>
+        <div style={{ fontSize: 170, color: C.GOLD, transform: `scale(${p})`, textShadow: `0 0 80px ${C.GOLD}66` }}>◎</div>
+        <div style={{ fontSize: 64, color: C.FG }}>给时间一个撤销键</div>
+        <div style={{ fontSize: 40, color: C.GOLD, marginTop: 10 }}>github.com/polear234/chronospp</div>
+        <div style={{
+          marginTop: 16, padding: '14px 40px', border: `2px solid ${C.GOLD}`, borderRadius: 999,
+          fontSize: 32, color: C.GOLD,
+        }}>MIT 开源</div>
+      </AbsoluteFill>
+    </Shell>
+  );
+};
+
+// 场景表：严格按分镜时长
 const SCENES = [
-  { name: 'intro', d: 10, comp: S1 },
-  { name: 'forms', d: 13, comp: S2 },
-  { name: 'timetravel', d: 18, comp: S3 },
-  { name: 'snapshot', d: 14, comp: S4 },
-  { name: 'pipe', d: 13, comp: S5 },
-  { name: 'features', d: 18, comp: S6 },
-  { name: 'oop', d: 15, comp: S7 },
-  { name: 'tt-advanced', d: 14, comp: S8 },
-  { name: 'tools', d: 16, comp: S9 },
-  { name: 'compile', d: 15, comp: S10 },
-  { name: 'demo', d: 31, comp: S11 },
-  { name: 'platform', d: 15, comp: S12 },
-  { name: 'quickstart', d: 14, comp: S13 },
-  { name: 'rules', d: 14, comp: S14 },
-  { name: 'arch', d: 12, comp: S15 },
-  { name: 'end', d: 10, comp: S16 },
+  { d: 8, comp: Sc1 }, { d: 8, comp: Sc2 }, { d: 10, comp: Sc3 },
+  { d: 11, comp: Sc4 }, { d: 10, comp: Sc5 }, { d: 11, comp: Sc6 },
+  { d: 10, comp: Sc7 }, { d: 10, comp: Sc8 }, { d: 10, comp: Sc9 },
+  { d: 10, comp: Sc10 }, { d: 12, comp: Sc11 }, { d: 10, comp: Sc12 },
 ];
-// 总计 = 10+13+18+14+13+18+15+14+16+15+31+15+14+14+12+10 = 228s ≈ 4分钟
+// 总计 120s
 
 export const ChronosppFull: React.FC = () => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ backgroundColor: C.BG }}>
-      {/* 千年之后 BGM：160s 循环到 228s，末尾淡出 */}
       <Audio
         src={staticFile('qiannian.mp3')}
         loop
-        volume={0.55 * interpolate(frame, [S(232), S(242)], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}
+        volume={0.5 * interpolate(frame, [S(112), S(120)], [1, 0], {
+          extrapolateLeft: 'clamp', extrapolateRight: 'clamp',
+        })}
       />
       <Series>
-        {SCENES.map((s) => (
-          <Series.Sequence key={s.name} durationInFrames={S(s.d)}>
+        {SCENES.map((s, i) => (
+          <Series.Sequence key={i} durationInFrames={S(s.d)}>
             <s.comp />
           </Series.Sequence>
         ))}

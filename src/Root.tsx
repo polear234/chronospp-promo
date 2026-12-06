@@ -6,10 +6,10 @@ export const RemotionRoot: React.FC = () => {
     <Composition
       id="ChronosppFull"
       component={ChronosppFull}
-      durationInFrames={242 * 30}
+      durationInFrames={120 * 30}
       fps={30}
-      width={1080}
-      height={1920}
+      width={1920}
+      height={1080}
     />
   );
 };
